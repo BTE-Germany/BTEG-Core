@@ -6,9 +6,9 @@ public class EventsSetup {
     private final EventManager eventManager;
     private final VelocityPlugin plugin;
 
-    public EventsSetup(VelocityPluginSetup pluginSetup) {
+    public EventsSetup(PluginSetup pluginSetup) {
         VelocityPlugin plugin = pluginSetup.getPlugin();
-        this.eventManager = plugin.getProxyServer().getEventManager();
+        this.eventManager = plugin.proxyServer.getEventManager();
         this.plugin = plugin;
     }
 

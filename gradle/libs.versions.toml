@@ -12,6 +12,7 @@ org-spongepowered-configurate-hocon = "4.2.0"
 org-spongepowered-configurate-yaml = "4.2.0"
 com-velocitypowered-velocity-api = "4.3.0"
 net-kyori-adventure-text-minimessage = "5.2.0"
+net-kyori-adventure-text-serializer-legacy = "5.2.0"
 li-cinnazeyy-langlibs-api = "1.6.0"
 # https://plugins.gradle.org/plugin/io.freefair.lombok
 lombok = "9.5.0"
@@ -28,6 +29,7 @@ org-spongepowered-configurate-hocon = { module = "org.spongepowered:configurate-
 org-spongepowered-configurate-yaml = { module = "org.spongepowered:configurate-yaml", version.ref = "org-spongepowered-configurate-yaml" }
 com-velocitypowered-velocity-api = { module = "com.velocitypowered:velocity-api", version.ref = "com-velocitypowered-velocity-api" }
 net-kyori-adventure-text-minimessage = { module = "net.kyori:adventure-text-minimessage", version.ref = "net-kyori-adventure-text-minimessage" }
+net-kyori-adventure-text-serializer-legacy = { module = "net.kyori:adventure-text-serializer-legacy", version.ref = "net-kyori-adventure-text-serializer-legacy" }
 li-cinnazeyy-langlibs-api = { module = "li.cinnazeyy:LangLibs-API", version.ref = "li-cinnazeyy-langlibs-api" }
 
 [plugins]

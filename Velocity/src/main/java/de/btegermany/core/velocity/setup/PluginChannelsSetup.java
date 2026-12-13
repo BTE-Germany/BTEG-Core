@@ -12,8 +12,8 @@ public class PluginChannelsSetup implements Disableable {
     private final ChannelRegistrar channelRegistrar;
     private final Set<ChannelIdentifier> registeredChannels = new HashSet<>();
 
-    public PluginChannelsSetup(VelocityPluginSetup pluginSetup) {
-        this.channelRegistrar = pluginSetup.getPlugin().getProxyServer().getChannelRegistrar();
+    public PluginChannelsSetup(PluginSetup pluginSetup) {
+        this.channelRegistrar = pluginSetup.getPlugin().proxyServer.getChannelRegistrar();
     }
 
     public PluginChannelsSetup register(ChannelIdentifier... channelIdentifiers) {

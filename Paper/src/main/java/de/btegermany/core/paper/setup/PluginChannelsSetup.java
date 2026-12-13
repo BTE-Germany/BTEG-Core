@@ -9,7 +9,7 @@ public class PluginChannelsSetup implements Disableable {
     private final JavaPlugin plugin;
     private final Messenger messenger;
 
-    public PluginChannelsSetup(PaperPluginSetup pluginSetup) {
+    public PluginChannelsSetup(PluginSetup pluginSetup) {
         JavaPlugin plugin = pluginSetup.getPlugin();
         this.plugin = plugin;
         this.messenger = plugin.getServer().getMessenger();

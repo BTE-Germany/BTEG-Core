@@ -9,7 +9,7 @@ public class EventsSetup {
     private final JavaPlugin plugin;
     private final PluginManager pluginManager;
 
-    public EventsSetup(PaperPluginSetup pluginSetup) {
+    public EventsSetup(PluginSetup pluginSetup) {
         JavaPlugin plugin = pluginSetup.getPlugin();
         this.plugin = plugin;
         this.pluginManager = plugin.getServer().getPluginManager();

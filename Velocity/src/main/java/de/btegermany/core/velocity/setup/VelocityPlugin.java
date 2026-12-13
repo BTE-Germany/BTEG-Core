@@ -7,22 +7,16 @@ import com.velocitypowered.api.event.proxy.ProxyInitializeEvent;
 import com.velocitypowered.api.event.proxy.ProxyShutdownEvent;
 import com.velocitypowered.api.plugin.annotation.DataDirectory;
 import com.velocitypowered.api.proxy.ProxyServer;
-import de.btegermany.core.common.utils.Utils;
-import de.btegermany.core.velocity.messaging.VelocityTranslationProvider;
-import de.btegermany.core.velocity.messaging.VelocityMessenger;
-import lombok.Getter;
 import org.slf4j.Logger;
 
 import java.nio.file.Path;
 
 public class VelocityPlugin {
-    @Getter
-    private final ProxyServer proxyServer;
-    @Getter
-    private final Logger logger;
-    @Getter
-    private final Path dataDirectoryPath;
-    protected VelocityPluginSetup setup;
+    protected final ProxyServer proxyServer;
+    protected Logger logger;
+    protected Path dataDirectoryPath;
+    protected VelocityCommandManager commandManager;
+    protected PluginSetup setup;
 
     @Inject
     public VelocityPlugin(ProxyServer proxyServer, Logger logger, @DataDirectory Path dataDirectoryPath) {
@@ -33,31 +27,12 @@ public class VelocityPlugin {
 
     @Subscribe
     public void onProxyInitialization(ProxyInitializeEvent event) {
-        this.setup = new VelocityPluginSetup(this);
+        this.commandManager = new VelocityCommandManager(this.proxyServer, this);
+        this.setup = new PluginSetup(this, this.commandManager);
     }
 
     @Subscribe
     public void onProxyShutdown(ProxyShutdownEvent event) {
         this.setup.onDisable();
-    }
-
-    public VelocityCommandManager getCommandManager() {
-        return this.setup.getCommandManager();
-    }
-
-    public VelocityTranslationProvider getTranslationProvider() {
-        return this.setup.getTranslationProvider();
-    }
-
-    public VelocityMessenger getMessenger() {
-        return this.setup.getMessenger();
-    }
-
-    public Utils getUtils() {
-        return this.setup.getUtils();
-    }
-
-    public <T> T getUtils(Class<T> utilsClass) {
-        return this.getUtils().get(utilsClass);
     }
 }

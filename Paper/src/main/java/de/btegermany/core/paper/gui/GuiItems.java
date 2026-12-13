@@ -1,48 +1,44 @@
 package de.btegermany.core.paper.gui;
 
-import de.btegermany.core.paper.gui.base.CustomGui;
+import de.btegermany.core.paper.item.ItemBuilder;
 import de.btegermany.core.paper.item.ItemGenerator;
+import dev.triumphteam.gui.components.GuiAction;
 import dev.triumphteam.gui.guis.GuiItem;
-import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Material;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.event.inventory.InventoryClickEvent;
 
-@RequiredArgsConstructor
 public class GuiItems {
-    private final ItemGenerator itemGenerator;
-
-    public GuiItem closeItem(CustomGui<?> gui) {
-        return emptyItem(
-                //TODO: translation?
-                Component.text("Schließen", NamedTextColor.DARK_RED),
-                gui::close
-        );
-    }
+    private final ItemGenerator itemGenerator = myItemGenerator();
 
     public GuiItem blankItem() {
-        return new GuiItem(this.itemGenerator.customModel(
-                "blank",
-                Component.empty()
-        ));
+        return this.itemGenerator.customModel("blank")
+                .name(Component.empty())
+                .asGuiItem();
     }
 
-    public GuiItem emptyItem(Component component, Runnable onClick) {
-        return new GuiItem(this.itemGenerator.customModel(
-                "empty",
-                component
-        ), _ -> onClick.run());
+    public GuiItem emptyItem(Component component, GuiItemClickAction... actions) {
+        return this.emptyItemBuilder(component)
+                .asGuiItem(actions);
     }
 
-    public static GuiItem fillerItem() {
-        ItemStack item = new ItemStack(Material.GRAY_STAINED_GLASS_PANE);
-        ItemMeta meta = item.getItemMeta();
-        meta.customName(Component.text(""));
-        item.setItemMeta(meta);
-        return new GuiItem(item);
+    public GuiItem emptyItem(Component component, GuiAction<InventoryClickEvent> action) {
+        return this.emptyItemBuilder(component)
+                .asGuiItem(action);
     }
 
+    private ItemBuilder emptyItemBuilder(Component component) {
+        return this.itemGenerator.customModel("empty")
+                .name(component);
+    }
+
+    public GuiItem fillerItem() {
+        return this.itemGenerator.material(Material.GRAY_STAINED_GLASS_PANE)
+                .name(Component.text(""))
+                .asGuiItem();
+    }
+
+    public ItemGenerator myItemGenerator() {
+        return new ItemGenerator();
+    }
 }

@@ -1,48 +1,31 @@
 package de.btegermany.core.paper.item;
 
-import lombok.RequiredArgsConstructor;
-import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.inventory.meta.components.CustomModelDataComponent;
-import org.bukkit.persistence.PersistentDataType;
 
-import java.util.List;
-
-@RequiredArgsConstructor
+//TODO: /\ ggf. auch Standard für lore (mehrere zeilen mit x.lore.1, x.lore.2 usw) sodass nicht im code schon die anzahl der zeilen feststehen muss?
 public class ItemGenerator {
-    private final NamespacedKey itemKey;
+    private final NamespacedKey itemKey = myItemKey();
 
-    public ItemStack customModel(String customModelData, Component customName) {
-        return this.customModel(customModelData, customName, null);
+    public ItemBuilder material(Material material) {
+        return new ItemBuilder(this.itemKey, material);
     }
 
-    public ItemStack customModel(String customModelData, Component customName, List<Component> lore) {
-        return this.customModel(Material.PAPER, customModelData, customName, lore);
+    public ItemBuilder itemStack(ItemStack itemStack) {
+        return new ItemBuilder(this.itemKey, itemStack);
     }
 
-    public ItemStack customModel(Material material, String customModelData, Component customName, List<Component> lore) {
-        ItemStack item = new ItemStack(material);
-
-        ItemMeta meta = item.getItemMeta();
-        if (customName != null) {
-            meta.customName(customName);
-        }
-        if (lore != null) {
-            meta.lore(lore);
-        }
-
-        CustomModelDataComponent modelDataComponent = meta.getCustomModelDataComponent();
-        modelDataComponent.setStrings(List.of(customModelData));
-        meta.setCustomModelDataComponent(modelDataComponent);
-
-        // Add persistent marker to identify plugin items
-        meta.getPersistentDataContainer().set(itemKey, PersistentDataType.BYTE, (byte) 1);
-
-        item.setItemMeta(meta);
-        return item;
+    public ItemBuilder customModel(String customModelData) {
+        return this.customModel(customModelData, Material.PAPER);
     }
 
+    public ItemBuilder customModel(String customModelData, Material material) {
+        return new ItemBuilder(this.itemKey, material, customModelData);
+    }
+
+    //TODO: stattdessen zweiter constructor? Oder sonst inkonsistent o.ä.? Ggf. auch bei translations so ändern?
+    public NamespacedKey myItemKey() {
+        return null;
+    }
 }

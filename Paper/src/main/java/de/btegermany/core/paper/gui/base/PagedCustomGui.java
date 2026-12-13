@@ -1,71 +1,67 @@
 package de.btegermany.core.paper.gui.base;
 
 import de.btegermany.core.common.gui.PagedGuiType;
-import de.btegermany.core.paper.gui.*;
+import de.btegermany.core.common.translation.RequiresTranslation;
 import de.btegermany.core.paper.gui.itemdata.ItemData;
 import de.btegermany.core.paper.gui.itemdata.JsonItemDataParser;
 import de.btegermany.core.paper.item.head.CustomHead;
-import de.btegermany.core.paper.item.ItemGenerator;
 import de.btegermany.core.paper.gui.PagedGuiDataLoader;
+import de.btegermany.core.paper.player.PlayerWrapper;
 import de.btegermany.core.paper.setup.PaperPlugin;
 import dev.triumphteam.gui.guis.Gui;
 import dev.triumphteam.gui.guis.GuiItem;
 import dev.triumphteam.gui.guis.PaginatedGui;
 import lombok.Getter;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
-import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.util.List;
-
-public abstract class PagedCustomGui<I extends ItemData> extends CustomGui<PaginatedGui> {
-
+public abstract class PagedCustomGui<I extends ItemData> extends CustomGui<PaginatedGui, GuiStructure.Paged> implements RequiresTranslation<PagedCustomGui.TranslationKeys> {
     private static final int PAGES_TO_LOAD_DATA_BEFORE_LAST = 1;
 
-    private final GuiTitle title;
-    private final PagedGuiStructure structure;
     @Getter
     protected final PagedGuiType type;
     private final CustomHead defaultHead;
     protected final PagedGuiDataLoader<I> dataLoader;
     protected final JsonItemDataParser<I> itemDataParser;
-    protected final GuiItems guiItems;
+    private final boolean openIfEmpty;
     private final String[] requestArgs;
+    private final TranslationKeys translationKeys;
 
-    public PagedCustomGui(GuiTitle title, PagedGuiStructure structure, PagedGuiType type, CustomHead defaultHead, Player player, PagedGuiDataLoader<I> dataLoader, JsonItemDataParser<I> itemDataParser, PaperPlugin plugin, ItemGenerator itemGenerator, String... requestArgs) {
-        super(plugin, player, Gui.paginated()
-                .title(title.getComponent())
-                .rows(structure.rows())
-                .disableAllInteractions()
-                .create()
-        );
+    public PagedCustomGui(PagedGuiType type, CustomHead defaultHead, PlayerWrapper player, PagedGuiDataLoader<I> dataLoader, JsonItemDataParser<I> itemDataParser, PaperPlugin plugin, boolean openIfEmpty, String... requestArgs) {
+        super(plugin, player);
 
-        this.title = title;
-        this.structure = structure;
         this.type = type;
         this.defaultHead = defaultHead;
         this.dataLoader = dataLoader;
         this.itemDataParser = itemDataParser;
-        this.guiItems = new GuiItems(itemGenerator);
         this.requestArgs = requestArgs;
+        this.openIfEmpty = openIfEmpty;
+        this.translationKeys = myTranslationKeys();
+    }
 
-        this.gui.setItem(List.of(0, 1, 2, 3, 4, 5, 6, 7), this.guiItems.blankItem());
-        this.gui.setItem(8, this.guiItems.closeItem(this));
+    public PagedCustomGui(PagedGuiType type, CustomHead defaultHead, PlayerWrapper player, PagedGuiDataLoader<I> dataLoader, JsonItemDataParser<I> itemDataParser, PaperPlugin plugin, String... requestArgs) {
+        this(type, defaultHead, player, dataLoader, itemDataParser, plugin, true, requestArgs);
+    }
+
+    @Override
+    protected PaginatedGui createGui() {
+        return Gui.paginated()
+                .title(title.getComponent())
+                .rows(structure.getRows())
+                .disableAllInteractions()
+                .create();
     }
 
     private GuiItem previousPageItem() {
-        return this.guiItems.emptyItem(Component.text("Vorherige Seite", NamedTextColor.GOLD), this::previousPage);
+        return guiItems.emptyItem(player.translate(translationKeys.previousPage()), _ -> this.previousPage());
     }
 
     private GuiItem nextPageItem() {
-        return this.guiItems.emptyItem(Component.text("Nächste Seite", NamedTextColor.GOLD), () -> {
+        return guiItems.emptyItem(player.translate(translationKeys.nextPage()), _ -> {
             int pagesNum = this.gui.getPagesNum();
             if (this.gui.getCurrentPageNum() == pagesNum - PAGES_TO_LOAD_DATA_BEFORE_LAST) {
-                this.dataLoader.loadMoreData(this, this.requestArgs, pagesNum + 1);
+                this.dataLoader.loadData(this, this.requestArgs, pagesNum + 1).thenAccept(pagesData -> this.addPagesAndUpdate(pagesData, false));
                 return;
             }
 
@@ -73,7 +69,7 @@ public abstract class PagedCustomGui<I extends ItemData> extends CustomGui<Pagin
         });
     }
 
-    public void addPages(JSONArray pagesData, boolean initialData) {
+    private void addPagesAndUpdate(JSONArray pagesData, boolean initialData) {
         this.addPages(pagesData);
 
         if (initialData) {
@@ -92,23 +88,19 @@ public abstract class PagedCustomGui<I extends ItemData> extends CustomGui<Pagin
                 continue;
             }
 
-            for (int j = 0; j < ((this.gui.getRows() - GuiUtils.NAVBAR_ROWS) * 9); j++) {
-                if (pageContent.length() > j) {
-                    I itemData = this.itemDataParser.parseData(pageContent.getJSONObject(j));
-                    this.addItem(new GuiItem(itemData.getItemStack(this.defaultHead), _ -> this.onClick(itemData)));
-                    continue;
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                for (int j = 0; j < ((this.gui.getRows() - NAVBAR_ROWS) * 9); j++) {
+                    if (pageContent.length() > j) {
+                        I itemData = this.itemDataParser.parseData(pageContent.getJSONObject(j));
+                        this.gui.addItem(new GuiItem(itemData.getItemStack(this.defaultHead), _ -> this.onClick(itemData)));
+                        continue;
+                    }
+                    this.gui.addItem(guiItems.fillerItem());
                 }
-                this.addItem(GuiItems.fillerItem());
-            }
 
-            this.gui.update();
+                this.gui.update();
+            });
         }
-    }
-
-    private void addItem(GuiItem item) {
-        Bukkit.getScheduler().runTask(this.plugin, () -> {
-            this.gui.addItem(item);
-        });
     }
 
     public void previousPage() {
@@ -130,16 +122,16 @@ public abstract class PagedCustomGui<I extends ItemData> extends CustomGui<Pagin
             int currentPageNum = this.gui.getCurrentPageNum();
             int pagesNum = this.gui.getPagesNum();
 
-            if (pagesNum == 1) {
+            if (pagesNum <= 1) {
                 return;
             }
 
             if (currentPageNum == 1) {
-                this.gui.updateItem(this.structure.slotPreviousItem(), this.guiItems.blankItem());
-                this.gui.updateItem(this.structure.slotNextItem(), this.nextPageItem());
+                this.gui.updateItem(this.structure.getSlotPreviousItem(), guiItems.blankItem());
+                this.gui.updateItem(this.structure.getSlotNextItem(), this.nextPageItem());
             } else if (currentPageNum == pagesNum) {
-                this.gui.updateItem(this.structure.slotPreviousItem(), this.previousPageItem());
-                this.gui.updateItem(this.structure.slotNextItem(), this.guiItems.blankItem());
+                this.gui.updateItem(this.structure.getSlotPreviousItem(), this.previousPageItem());
+                this.gui.updateItem(this.structure.getSlotNextItem(), guiItems.blankItem());
             }
 
             if (pagesNum == 2) {
@@ -147,15 +139,15 @@ public abstract class PagedCustomGui<I extends ItemData> extends CustomGui<Pagin
             }
 
             if (currentPageNum > 1 && currentPageNum < pagesNum) {
-                this.gui.updateItem(this.structure.slotPreviousItem(), this.previousPageItem());
-                this.gui.updateItem(this.structure.slotNextItem(), this.nextPageItem());
+                this.gui.updateItem(this.structure.getSlotPreviousItem(), this.previousPageItem());
+                this.gui.updateItem(this.structure.getSlotNextItem(), this.nextPageItem());
             }
         });
     }
 
     public void updateTitle() {
         Bukkit.getScheduler().runTask(this.plugin, () -> {
-            if (this.gui.getPagesNum() == 1) {
+            if (this.gui.getPagesNum() <= 1) {
                 return;
             }
             this.gui.updateTitle(this.title.getComponentWithCurrentPage(this.gui));
@@ -169,14 +161,21 @@ public abstract class PagedCustomGui<I extends ItemData> extends CustomGui<Pagin
 
     @Override
     public void open() {
-        super.open();
-        this.dataLoader.loadData(this, true, this.requestArgs, 1, 2);
+        this.dataLoader.loadData(this, this.requestArgs, 1, 2).thenAccept(pagesData -> {
+            if (!this.openIfEmpty && pagesData.isEmpty()) {
+                onNoData();
+                return;
+            }
+
+            super.open();
+            this.addPagesAndUpdate(pagesData, true);
+        });
     }
 
     protected abstract void onClick(I itemData);
 
+    protected void onNoData() {}
 
 
-    public record PagedGuiStructure(int rows, int slotPreviousItem, int slotNextItem) {}
-
+    public record TranslationKeys(String previousPage, String nextPage) {}
 }

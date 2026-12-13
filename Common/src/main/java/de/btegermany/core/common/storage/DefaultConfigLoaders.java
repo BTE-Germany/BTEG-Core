@@ -2,6 +2,7 @@ package de.btegermany.core.common.storage;
 
 import org.spongepowered.configurate.ConfigurationOptions;
 import org.spongepowered.configurate.hocon.HoconConfigurationLoader;
+import org.spongepowered.configurate.yaml.NodeStyle;
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 
 import java.io.BufferedWriter;
@@ -19,7 +20,6 @@ public class DefaultConfigLoaders {
 
                 // fixt /event set BUG-0055 ("values.conf: Device or resource busy")
                 .defaultOptions(defaultOptions())
-                //TODO: remove?
                 .emitJsonCompatible(emitJsonCompatible())
                 .sink(sink(configPath))
 
@@ -32,6 +32,9 @@ public class DefaultConfigLoaders {
 
                 .defaultOptions(defaultOptions())
                 .sink(sink(configPath))
+
+                .nodeStyle(NodeStyle.BLOCK)
+                .indent(2)
 
                 .build();
     }
