@@ -13,6 +13,7 @@ dependencies {
     api(libs.org.spongepowered.configurate.yaml)
     api(libs.co.aikar.acf.core)
     compileOnly(libs.net.kyori.adventure.text.minimessage)
+    compileOnly(libs.net.kyori.adventure.text.serializer.legacy)
 }
 
 publishing {

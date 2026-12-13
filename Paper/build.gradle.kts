@@ -9,16 +9,16 @@ version = "1.0-SNAPSHOT"
 
 dependencies {
     api(project(":core-common"))
-    compileOnly(libs.io.papermc.paper.paper.api)
-    compileOnly(libs.dev.triumphteam.triumph.gui) {
+    api(libs.dev.triumphteam.triumph.gui) {
         exclude (group = "org.jetbrains", module = "annotations")
         exclude (group = "net.kyori", module = "adventure-api")
         exclude (group = "net.kyori", module = "adventure-platform-bukkit")
         exclude (group = "net.kyori", module = "adventure-text-serializer-gson")
         exclude (group = "net.kyori", module = "adventure-text-serializer-legacy")
     }
-    compileOnly(libs.org.json.json)
     api(libs.co.aikar.acf.paper)
+    compileOnly(libs.io.papermc.paper.paper.api)
+    compileOnly(libs.org.json.json)
     compileOnly(libs.li.cinnazeyy.langlibs.api)
 }
 

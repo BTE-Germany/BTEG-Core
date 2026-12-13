@@ -9,9 +9,9 @@ version = "1.0-SNAPSHOT"
 
 dependencies {
     api(project(":core-common"))
+    api(libs.co.aikar.acf.velocity)
     compileOnly(libs.com.velocitypowered.velocity.api)
     annotationProcessor(libs.com.velocitypowered.velocity.api)
-    api(libs.co.aikar.acf.velocity)
 }
 
 publishing {
