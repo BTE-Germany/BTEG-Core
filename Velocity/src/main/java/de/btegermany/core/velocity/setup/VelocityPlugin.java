@@ -1,11 +1,9 @@
 package de.btegermany.core.velocity.setup;
 
 import co.aikar.commands.VelocityCommandManager;
-import com.google.inject.Inject;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.proxy.ProxyInitializeEvent;
 import com.velocitypowered.api.event.proxy.ProxyShutdownEvent;
-import com.velocitypowered.api.plugin.annotation.DataDirectory;
 import com.velocitypowered.api.proxy.ProxyServer;
 import org.slf4j.Logger;
 
@@ -18,8 +16,7 @@ public class VelocityPlugin {
     protected VelocityCommandManager commandManager;
     protected PluginSetup setup;
 
-    @Inject
-    public VelocityPlugin(ProxyServer proxyServer, Logger logger, @DataDirectory Path dataDirectoryPath) {
+    public VelocityPlugin(ProxyServer proxyServer, Logger logger, Path dataDirectoryPath) {
         this.proxyServer = proxyServer;
         this.logger = logger;
         this.dataDirectoryPath = dataDirectoryPath;
