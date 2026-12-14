@@ -14,6 +14,7 @@ dependencies {
     api(libs.co.aikar.acf.core)
     compileOnly(libs.net.kyori.adventure.text.minimessage)
     compileOnly(libs.net.kyori.adventure.text.serializer.legacy)
+    implementation(libs.caffeine)
 }
 
 publishing {
