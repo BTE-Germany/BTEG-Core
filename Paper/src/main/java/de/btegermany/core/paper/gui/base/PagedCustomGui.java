@@ -92,7 +92,7 @@ public abstract class PagedCustomGui<I extends ItemData> extends CustomGui<Pagin
                 for (int j = 0; j < ((this.gui.getRows() - NAVBAR_ROWS) * 9); j++) {
                     if (pageContent.length() > j) {
                         I itemData = this.itemDataParser.parseData(pageContent.getJSONObject(j));
-                        this.gui.addItem(new GuiItem(itemData.getItemStack(this.defaultHead), _ -> this.onClick(itemData)));
+                        this.gui.addItem(itemData.getItem(this.defaultHead).getBuilder(player).asGuiItem(_ -> this.onClick(itemData)));
                         continue;
                     }
                     this.gui.addItem(guiItems.fillerItem());
